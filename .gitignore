@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+data/
+artifacts/models/*.joblib
+artifacts/logs/*.log
+*.egg-info/
+.pytest_cache/

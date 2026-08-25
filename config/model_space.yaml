@@ -1,0 +1,30 @@
+# =============================================================================
+# Hyperparameter search spaces, one block per candidate model.
+# Keys map directly onto the "clf__<param>" step of the sklearn/imblearn Pipeline,
+# so editing ranges here never requires touching src/models.py.
+# =============================================================================
+
+logistic_regression:
+  clf__C: [0.01, 0.1, 1.0, 10.0]
+  clf__penalty: ["l2"]
+  clf__class_weight: ["balanced"]
+  clf__max_iter: [1000]
+
+random_forest:
+  clf__n_estimators: [200, 300, 500]
+  clf__max_depth: [8, 12, 15, null]
+  clf__min_samples_split: [2, 5, 10]
+  clf__min_samples_leaf: [1, 2, 4]
+  clf__class_weight: ["balanced", "balanced_subsample"]
+
+xgboost:
+  clf__n_estimators: [200, 300, 500]
+  clf__max_depth: [3, 5, 7]
+  clf__learning_rate: [0.01, 0.05, 0.1]
+  clf__subsample: [0.7, 0.9, 1.0]
+  clf__colsample_bytree: [0.7, 0.9, 1.0]
+  clf__scale_pos_weight: [1, 10, 50]   # tuned instead of relying on a single fixed value
+
+voting:
+  # Voting classifier reuses the best LR + RF + XGB found above; no separate search.
+  weights: [[1, 1, 1], [1, 2, 2]]

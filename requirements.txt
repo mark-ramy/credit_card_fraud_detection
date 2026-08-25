@@ -1,0 +1,8 @@
+pandas>=2.0
+numpy>=1.24
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+xgboost>=2.0        # optional but recommended; remove "xgboost"/"voting" from
+                     # config.model_selection.models if you don't want the dependency
+joblib>=1.3
+PyYAML>=6.0

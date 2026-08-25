@@ -1,0 +1,61 @@
+# =============================================================================
+# Credit Card Fraud Detection - Pipeline Configuration
+# Nothing in src/ should hardcode a path, a hyperparameter, or a model choice.
+# Everything tunable lives here (or in config/model_space.yaml).
+# =============================================================================
+
+project:
+  name: credit_card_fraud_detection
+  random_state: 42
+
+data:
+  train_path: "data/split/train.csv"
+  val_path: "data/split/val.csv"
+  test_path: "data/split/test.csv"     # held out, touched only once at the very end
+  target_col: "Class"
+  drop_cols: []                         # e.g. ["Time"] if you decide not to engineer it
+  amount_col: "Amount"
+  time_col: "Time"
+  log_transform_amount: true
+  engineer_time_features: true          # hour-of-day sin/cos from the "Time" column
+
+split:
+  # No k-fold CV is used — hyperparameter search is scored directly against
+  # your validation set (data.val_path) via a PredefinedSplit, since you
+  # already provide a dedicated, held-out validation file.
+  shuffle: true   # kept only in case you re-enable a kfold strategy later
+
+resampling:
+  # Resampling is done INSIDE each CV fold via an imblearn Pipeline, never on the
+  # full dataset up front, to avoid leaking synthetic/duplicated rows across folds.
+  method: "smote_undersample"           # one of: none, smote, random_under, smote_undersample
+  sampling_strategy_minority: 0.10      # minority:majority ratio after oversampling
+  sampling_strategy_majority: 0.5       # majority:minority ratio after undersampling
+  smote_k_neighbors: 5
+
+model_selection:
+  scoring: "average_precision"          # PR-AUC — the right metric for heavy class imbalance
+  search_type: "random"                 # "grid" or "random"
+  n_iter: 25                            # only used when search_type == "random"
+  n_jobs: -1
+  models:                               # toggle candidates on/off without touching code
+    - logistic_regression
+    - random_forest
+    - xgboost
+    - voting
+
+threshold_tuning:
+  enabled: true
+  optimize_for: "f1"                    # one of: f1, f2 (recall-weighted), precision_at_recall
+  min_recall: 0.80                      # used only if optimize_for == precision_at_recall
+
+artifacts:
+  output_dir: "artifacts"
+  models_dir: "artifacts/models"
+  reports_dir: "artifacts/reports"
+  logs_dir: "artifacts/logs"
+  save_all_candidates: false            # if true, saves every trained model, not just the best
+
+logging:
+  level: "INFO"
+  log_to_file: true
