@@ -59,7 +59,6 @@ only drops ~0.017, and fraud-class F1 is actually slightly higher on test
 in precision — i.e. it catches a bit more fraud at the price of a few more
 false positives, which is a reasonable trade-off for this use case.
 
-> Full run report: [`artifacts/reports/training_report_20260806_101140.txt`](artifacts/reports/training_report_20260806_101140.txt)
 
 ## Layout
 
